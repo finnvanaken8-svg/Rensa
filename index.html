@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Case · CO₂-data ontsluiten · Rensa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,200..700,0..100&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:    #fafaf6;
+  --ink:      #0a0a0a;
+  --ink-soft: #4a4a4a;
+  --ink-mute: #8a8a85;
+  --rule:     #d8d8d3;
+  --rule-soft:#e8e8e3;
+  --surface:  #f0efe9;
+  --red:      #e30613;
+  --red-deep: #b30410;
+  --display:  'Fraunces', Georgia, serif;
+  --body:     'Inter', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── ICONS ── */
+.icon {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  color: var(--red);
+  flex-shrink: 0;
+}
+.icon-sm { width: 20px; height: 20px; }
+.icon-lg { width: 36px; height: 36px; }
+
+/* ── RENSA LOGO ── */
+.rensa-logo {
+  display: block;
+}
+.rensa-logo .word {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  fill: var(--red);
+}
+.rensa-logo .tagline {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 400;
+  fill: var(--red);
+  letter-spacing: 0.4em;
+}
+.rensa-logo .rule {
+  stroke: var(--red);
+  stroke-width: 1.2;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 300px;
+  height: 100vh;
+  border-right: 1px solid var(--rule);
+  padding: 36px 36px 32px;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  z-index: 50;
+}
+.brand-block { margin-bottom: 48px; }
+.brand-block .rensa-logo { width: 200px; height: auto; margin-bottom: 18px; }
+.brand-line {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 14;
+  color: var(--ink-mute);
+  font-style: italic;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+}
+.brand-doc {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-top: 4px;
+}
+.s-nav { flex: 1; border-top: 1px solid var(--rule); }
+.s-tab {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 16px 0;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  cursor: pointer;
+  border: none;
+  background: none;
+  text-align: left;
+  width: 100%;
+  border-bottom: 1px solid var(--rule);
+  transition: color 0.25s, padding-left 0.25s;
+  position: relative;
+}
+.s-tab-num {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-mute);
+  font-variation-settings: "opsz" 14;
+  width: 22px;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+.s-tab:hover { color: var(--ink); padding-left: 6px; }
+.s-tab:hover .s-tab-num { color: var(--ink); }
+.s-tab.active { color: var(--red); font-weight: 600; }
+.s-tab.active .s-tab-num { color: var(--red); }
+.s-tab.active::before {
+  content: '';
+  position: absolute;
+  left: -36px; top: 0; bottom: -1px;
+  width: 2px;
+  background: var(--red);
+}
+.s-foot {
+  font-family: var(--body);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-mute);
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+  line-height: 1.7;
+}
+.s-foot strong { color: var(--ink); font-weight: 600; }
+
+/* ── MOBILE ── */
+.mobile-bar {
+  display: none;
+  position: sticky; top: 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  padding: 12px 20px;
+  z-index: 60;
+  align-items: center;
+  justify-content: space-between;
+}
+.mobile-bar .rensa-logo { width: 90px; height: auto; }
+.mobile-current {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  font-style: italic;
+}
+.mobile-toggle {
+  background: none; border: 1px solid var(--rule); border-radius: 2px;
+  padding: 6px 10px; font-size: 11px; font-family: var(--body); font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); cursor: pointer;
+}
+
+/* ── MAIN ── */
+main { margin-left: 300px; min-height: 100vh; }
+.page { display: none; animation: fadeUp 0.6s cubic-bezier(0.2, 0, 0.2, 1); }
+.page.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 80px 80px 60px;
+  position: relative;
+  border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+.hero-meta {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 56px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.hero-meta-mark { color: var(--red); }
+.hero-num {
+  position: absolute;
+  top: 60px;
+  right: 60px;
+  font-family: var(--display);
+  font-size: clamp(120px, 22vw, 280px);
+  font-weight: 200;
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+  line-height: 0.85;
+  color: var(--rule-soft);
+  letter-spacing: -0.05em;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-content { position: relative; z-index: 1; max-width: 900px; }
+.hero-title {
+  font-family: var(--display);
+  font-size: clamp(48px, 7vw, 96px);
+  font-weight: 300;
+  font-variation-settings: "opsz" 144;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  margin-bottom: 32px;
+  color: var(--ink);
+}
+.hero-title em { font-style: italic; font-weight: 400; color: var(--red); }
+.hero-title strong { font-style: italic; font-weight: 400; }
+.hero-lead {
+  font-family: var(--body);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 620px;
+}
+.hero-lead-sub {
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 620px;
+  margin-top: 18px;
+}
+.hero-contact {
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ink-mute);
+  max-width: 620px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.hero-contact a {
+  color: var(--red);
+  text-decoration: none;
+  border-bottom: 1px solid var(--red);
+}
+.hero-contact a:hover { color: var(--red-deep); border-color: var(--red-deep); }
+
+/* Corner mark - rode driehoek met VR */
+.corner-mark {
+  position: absolute;
+  top: 0; right: 0;
+  width: 110px; height: 220px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Welkom: Hero met afbeelding */
+.welkom-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--rule);
+  min-height: 600px;
+  position: relative;
+  overflow: hidden;
+}
+.welkom-hero-text {
+  padding: 80px 60px 60px 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+.welkom-hero-visual {
+  position: relative;
+  background: var(--ink);
+  overflow: hidden;
+}
+.welkom-hero-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(40%) contrast(105%) brightness(0.85);
+  display: block;
+}
+.welkom-hero-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(227,6,19,0.35) 0%, rgba(10,10,10,0.4) 100%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.welkom-hero-stamp {
+  position: absolute;
+  bottom: 40px; left: 40px;
+  z-index: 3;
+  color: var(--paper);
+}
+.welkom-hero-stamp .rensa-logo { width: 180px; height: auto; }
+.welkom-hero-stamp .rensa-logo .word { fill: var(--paper); }
+.welkom-hero-stamp .rensa-logo .tagline { fill: var(--paper); }
+.welkom-hero-stamp .rensa-logo .rule { stroke: var(--paper); }
+
+/* ── SECTION ── */
+.sec {
+  padding: 80px;
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+}
+.sec-eyebrow {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sec-eyebrow::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--red);
+}
+.sec-title {
+  font-family: var(--display);
+  font-size: clamp(32px, 4.5vw, 56px);
+  font-weight: 300;
+  font-variation-settings: "opsz" 144;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  max-width: 900px;
+  margin-bottom: 24px;
+  color: var(--ink);
+}
+.sec-title em { font-style: italic; font-weight: 400; color: var(--red); }
+.sec-title strong { font-style: italic; font-weight: 400; }
+.sec-lead {
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 720px;
+  margin-bottom: 56px;
+}
+
+/* Photo block voor visuele breaks */
+.photo-block {
+  margin: 60px 0;
+  position: relative;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.photo-block img {
+  width: 100%;
+  height: 380px;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(60%) contrast(105%);
+}
+.photo-caption {
+  position: absolute;
+  bottom: 24px; left: 24px;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--paper);
+  background: rgba(10,10,10,0.7);
+  padding: 8px 14px;
+  backdrop-filter: blur(6px);
+}
+.photo-block-tall img { height: 480px; }
+
+/* Photo strip - 3 photos in een rij */
+.photo-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 48px 0;
+}
+.photo-strip-item {
+  height: 240px;
+  overflow: hidden;
+  position: relative;
+}
+.photo-strip-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: grayscale(70%) contrast(105%);
+  transition: filter 0.4s, transform 0.6s;
+}
+.photo-strip-item:hover img {
+  filter: grayscale(0%);
+  transform: scale(1.04);
+}
+.photo-strip-label {
+  position: absolute;
+  bottom: 14px; left: 14px;
+  font-family: var(--body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--red);
+  padding: 4px 10px;
+}
+
+/* ── THREE-UP met icons ── */
+.three-up {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+  margin-bottom: 32px;
+}
+.four-up {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  margin-bottom: 32px;
+}
+.four-up > div { padding-top: 28px; border-top: 2px solid var(--ink); }
+.four-up h3 {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 60;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+.four-up p {
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.three-up > div { padding-top: 28px; border-top: 2px solid var(--ink); }
+.tu-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+.tu-tag {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.three-up h3 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 60;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+.three-up p {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+/* ── BIG STAT ── */
+.bigstats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  margin-bottom: 32px;
+}
+.bigstat { padding: 48px 0; border-bottom: 1px solid var(--rule); }
+.bigstat:nth-child(1) { padding-right: 48px; border-right: 1px solid var(--rule); }
+.bigstat:nth-child(2) { padding-left: 48px; }
+.bs-tag {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bs-tag .icon { width: 18px; height: 18px; color: var(--red); }
+.bs-num {
+  font-family: var(--display);
+  font-size: clamp(64px, 9vw, 124px);
+  font-weight: 200;
+  font-variation-settings: "opsz" 144;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+.bs-num em { font-style: italic; font-weight: 300; color: var(--red); }
+.bs-desc {
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 460px;
+}
+
+/* ── PULL QUOTE ── */
+.pull {
+  padding: 64px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin: 48px 0;
+  position: relative;
+}
+.pull-text {
+  font-family: var(--display);
+  font-size: clamp(26px, 3.5vw, 42px);
+  font-weight: 300;
+  font-style: italic;
+  font-variation-settings: "opsz" 144;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 1000px;
+}
+.pull-text::before { content: '"'; color: var(--red); font-style: normal; margin-right: 4px; }
+.pull-text::after  { content: '"'; color: var(--red); font-style: normal; margin-left: 4px; }
+.pull-source {
+  margin-top: 28px;
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+/* ── STATEMENT ── */
+.statement {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 80px 60px;
+  margin: 56px 0;
+  position: relative;
+  overflow: hidden;
+}
+.statement::after {
+  content: '';
+  position: absolute;
+  top: 30px; right: 40px;
+  width: 32px; height: 4px;
+  background: var(--red);
+}
+.statement-tag {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 32px;
+  display: flex; align-items: center; gap: 10px;
+}
+.statement-tag .icon { color: var(--red); width: 20px; height: 20px; }
+.statement h3 {
+  font-family: var(--display);
+  font-size: clamp(32px, 5vw, 60px);
+  font-weight: 300;
+  font-variation-settings: "opsz" 144;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin-bottom: 28px;
+  max-width: 900px;
+}
+.statement h3 em { font-style: italic; font-weight: 400; color: var(--red); }
+.statement p {
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  color: rgba(250,250,246,0.78);
+  max-width: 680px;
+}
+
+/* ── PROBLEM ── */
+.problem {
+  border-top: 1px solid var(--rule);
+  padding: 40px 0;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 60px;
+  margin-bottom: 24px;
+}
+.problem-tag {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.problem-tag .icon { color: var(--ink-mute); width: 18px; height: 18px; }
+.problem h4 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 60;
+  line-height: 1.2;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+.problem ul { list-style: none; }
+.problem li {
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  padding: 6px 0 6px 24px;
+  position: relative;
+}
+.problem li::before {
+  content: '×';
+  position: absolute; left: 0;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* ── PRESSURE ── */
+.pressure {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 2px solid var(--ink);
+  margin-top: 32px;
+}
+.pressure-col {
+  padding: 32px 32px 32px 0;
+  border-right: 1px solid var(--rule);
+}
+.pressure-col:nth-child(2) { padding-left: 32px; }
+.pressure-col:nth-child(3) { padding-left: 32px; border-right: none; }
+.pressure-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.pressure-num {
+  font-family: var(--display);
+  font-size: 36px;
+  font-weight: 300;
+  font-variation-settings: "opsz" 60;
+  line-height: 0.9;
+  color: var(--red);
+  letter-spacing: -0.02em;
+}
+.pressure-icon {
+  width: 32px; height: 32px;
+  color: var(--red);
+}
+.pressure h4 {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-bottom: 12px;
+  letter-spacing: -0.005em;
+}
+.pressure p {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* ── COMPETE ── */
+.compete { border-top: 2px solid var(--ink); }
+.compete-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 100px;
+  gap: 32px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+.compete-name {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+.compete-row.is-rensa .compete-name { color: var(--red); display:flex; align-items:baseline; gap:12px; }
+.compete-desc {
+  font-family: var(--body);
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.compete-status {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: right;
+}
+.compete-status.live { color: var(--ink); }
+.compete-status.partial { color: var(--ink-mute); }
+.compete-status.behind { color: var(--red); }
+
+/* ── COST GRID ── */
+.cost-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin-top: 32px;
+}
+.cost-cell { background: var(--paper); padding: 36px 32px; }
+.cost-icon-wrap {
+  width: 52px; height: 52px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 24px;
+}
+.cost-icon-wrap .icon { color: var(--red); width: 24px; height: 24px; }
+.cost-cell h4 {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  margin-bottom: 12px;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+.cost-cell p {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* ── KERNWAARDEN ── */
+.values-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+.value-cell { padding: 40px 0; border-bottom: 1px solid var(--rule); }
+.value-cell:nth-child(odd) { padding-right: 40px; border-right: 1px solid var(--rule); }
+.value-cell:nth-child(even) { padding-left: 40px; }
+.value-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+.value-num-wrap {
+  width: 48px; height: 48px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.value-num-wrap .icon { color: var(--red); width: 22px; height: 22px; }
+.value-cell h4 {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+.value-sub {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 14px;
+  padding-left: 68px;
+}
+.value-cell p {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  padding-left: 68px;
+  max-width: 540px;
+}
+
+/* ── BINARY ── */
+.binary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-top: 32px;
+}
+.binary > div { padding: 48px 0; }
+.binary > div:first-child { padding-right: 48px; border-right: 1px solid var(--rule); }
+.binary > div:last-child { padding-left: 48px; }
+.binary-tag {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.binary-tag.dont { color: var(--red); }
+.binary-tag .icon { width: 18px; height: 18px; }
+.binary-tag.dont .icon { color: var(--red); }
+.binary h4 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin-bottom: 24px;
+}
+.binary ul { list-style: none; }
+.binary li {
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  padding: 12px 0 12px 24px;
+  position: relative;
+  border-top: 1px solid var(--rule-soft);
+}
+.binary li:first-child { border-top: none; padding-top: 4px; }
+.binary li::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 22px;
+  width: 12px; height: 1px;
+  background: var(--ink);
+}
+.binary li:first-child::before { top: 14px; }
+.binary.dont li::before { background: var(--red); }
+
+/* ── FINDINGS ── */
+.findings { border-top: 2px solid var(--ink); }
+.finding {
+  border-bottom: 1px solid var(--rule);
+  padding: 36px 0;
+  display: grid;
+  grid-template-columns: 100px 1fr 40px;
+  gap: 40px;
+  cursor: pointer;
+  align-items: start;
+  transition: padding 0.25s;
+}
+.finding:hover { padding-left: 8px; }
+.finding-num {
+  font-family: var(--display);
+  font-size: 60px;
+  font-weight: 200;
+  font-variation-settings: "opsz" 144;
+  line-height: 0.85;
+  color: var(--red);
+  letter-spacing: -0.04em;
+}
+.finding-content h3 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.finding-content > p {
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.finding-toggle {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 200;
+  color: var(--red);
+  line-height: 1;
+  user-select: none;
+  transition: transform 0.3s;
+}
+.finding.open .finding-toggle { transform: rotate(45deg); }
+.finding-extra {
+  display: none;
+  grid-column: 2 / 3;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--rule);
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.finding.open .finding-extra { display: block; }
+.finding-extra strong { color: var(--ink); font-weight: 600; }
+
+/* ── GAP ── */
+.gap { border-top: 2px solid var(--ink); margin-top: 32px; }
+.gap-row {
+  border-bottom: 1px solid var(--rule);
+  padding: 28px 0;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 240px 1fr 40px;
+  gap: 40px;
+  align-items: center;
+  transition: padding 0.25s;
+}
+.gap-row:hover { padding-left: 8px; }
+.gap-theme h4 {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  margin-bottom: 4px;
+}
+.gap-theme p {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.gap-line { position: relative; height: 36px; }
+.gap-line::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 0; right: 0;
+  height: 1px;
+  background: var(--rule);
+}
+.gap-marker {
+  position: absolute;
+  top: 50%;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: left 0.5s cubic-bezier(0.2, 0, 0.2, 1);
+}
+.gap-marker.demand { background: var(--red); }
+.gap-marker.supply { background: var(--ink); }
+.gap-marker-tag {
+  position: absolute;
+  font-family: var(--body);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.gap-marker.demand .gap-marker-tag { top: -16px; left: 50%; transform: translateX(-50%); color: var(--red); }
+.gap-marker.supply .gap-marker-tag { bottom: -16px; left: 50%; transform: translateX(-50%); color: var(--ink); }
+.gap-toggle {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 200;
+  color: var(--red);
+  text-align: right;
+  transition: transform 0.3s;
+}
+.gap-row.open .gap-toggle { transform: rotate(45deg); }
+.gap-detail {
+  display: none;
+  grid-column: 1 / 4;
+  margin-top: 20px;
+  padding: 20px 24px;
+  background: var(--surface);
+  border-left: 2px solid var(--red);
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.gap-row.open .gap-detail { display: block; }
+.gap-detail strong { color: var(--ink); font-weight: 600; }
+.gap-legend {
+  display: flex;
+  gap: 32px;
+  padding-top: 20px;
+  font-family: var(--body);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ink-mute);
+  align-items: center;
+}
+.gap-legend-item { display: flex; align-items: center; gap: 10px; }
+.gap-legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* ── QUOTES ── */
+.quote-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--rule);
+  margin-top: 32px;
+}
+.q-cell {
+  padding: 40px 32px 40px 0;
+  border-bottom: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+}
+.q-cell:nth-child(3n) { border-right: none; padding-right: 0; }
+.q-cell:nth-child(3n+2) { padding-left: 32px; padding-right: 32px; }
+.q-cell:nth-child(3n+1) { padding-right: 32px; }
+.q-cell p {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: "opsz" 60;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  margin-bottom: 24px;
+}
+.q-label {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 14px;
+}
+.q-cell p::before { content: '"'; color: var(--red); font-style: normal; }
+.q-cell p::after  { content: '"'; color: var(--red); font-style: normal; }
+.q-cell .src {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+/* ── METHOD ── */
+.method-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 56px;
+}
+.ms-cell { padding: 36px 28px; border-right: 1px solid var(--rule); }
+.ms-cell:last-child { border-right: none; }
+.ms-cell.accent { background: var(--surface); }
+.ms-icon { color: var(--red); margin-bottom: 18px; width: 28px; height: 28px; }
+.ms-cell.accent .ms-icon { color: var(--red); }
+.ms-num {
+  font-family: var(--display);
+  font-size: 56px;
+  font-weight: 200;
+  font-variation-settings: "opsz" 144;
+  line-height: 0.9;
+  color: var(--ink);
+  margin-bottom: 14px;
+  letter-spacing: -0.04em;
+}
+.ms-cell.accent .ms-num { color: var(--red); }
+.ms-label {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.method-step {
+  border-top: 1px solid var(--rule);
+  padding: 48px 0;
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 48px;
+  align-items: start;
+}
+.method-step:last-child { border-bottom: 1px solid var(--rule); }
+.ms-num-big {
+  font-family: var(--display);
+  font-size: 80px;
+  font-weight: 200;
+  font-variation-settings: "opsz" 144;
+  line-height: 0.85;
+  color: var(--red);
+  letter-spacing: -0.04em;
+}
+.method-step h4 {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.method-step h4 .icon { width: 24px; height: 24px; color: var(--red); flex-shrink: 0; }
+.method-step > div > p {
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 720px;
+  margin-bottom: 20px;
+}
+.method-step ul { list-style: none; }
+.method-step li {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  padding: 6px 0 6px 24px;
+  position: relative;
+}
+.method-step li::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 16px;
+  width: 12px; height: 1px;
+  background: var(--ink-mute);
+}
+
+/* ── REPR ── */
+.repr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+.repr-cell { padding: 36px 0; border-bottom: 1px solid var(--rule); }
+.repr-cell:nth-child(odd) { padding-right: 36px; border-right: 1px solid var(--rule); }
+.repr-cell:nth-child(even) { padding-left: 36px; }
+.repr-mark {
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--red);
+  margin-bottom: 14px;
+  letter-spacing: 0.04em;
+}
+.repr-cell h4 {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  margin-bottom: 14px;
+}
+.repr-cell p {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+/* ── LIMITS ── */
+.limits { border-top: 1px solid var(--rule); margin-top: 32px; }
+.limit-row {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 32px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+.limit-icon {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-mute);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-mute);
+}
+.limit-icon .icon { width: 18px; height: 18px; }
+.limit-row h4 {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.limit-row p {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  max-width: 700px;
+}
+
+/* ── CONCLUSIONS ── */
+.conclusions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  margin-top: 40px;
+}
+.conc-cell { background: var(--ink); color: var(--paper); padding: 40px 36px; }
+.conc-cell:last-child { background: var(--red); }
+.conc-icon { color: var(--red); width: 28px; height: 28px; margin-bottom: 18px; }
+.conc-cell:last-child .conc-icon { color: rgba(250,250,246,0.95); }
+.conc-num {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 16px;
+}
+.conc-cell:last-child .conc-num { color: rgba(250,250,246,0.85); }
+.conc-cell h4 {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin-bottom: 14px;
+}
+.conc-cell p {
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(250,250,246,0.78);
+}
+.conc-cell:last-child p { color: rgba(250,250,246,0.92); }
+
+/* ── NAV BOTTOM ── */
+.nav-bottom {
+  padding: 60px 80px 80px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+}
+.nav-link {
+  flex: 1;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--body);
+  padding: 0;
+  color: var(--ink-soft);
+  transition: color 0.2s;
+}
+.nav-link:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-link.next { text-align: right; }
+.nav-link-tag {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+  margin-bottom: 8px;
+  display: block;
+}
+.nav-link-name {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 400;
+  font-variation-settings: "opsz" 60;
+  letter-spacing: -0.01em;
+  font-style: italic;
+}
+.nav-link:hover:not(:disabled) { color: var(--red); }
+.nav-link:hover:not(:disabled) .nav-link-tag { color: var(--red); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .mobile-bar { display: flex; }
+  main { margin-left: 0; }
+  .hero, .sec, .nav-bottom { padding: 48px 24px; }
+  .welkom-hero { grid-template-columns: 1fr; min-height: auto; }
+  .welkom-hero-text { padding: 48px 24px 32px; }
+  .welkom-hero-visual { height: 320px; }
+  .hero-num { font-size: 32vw; right: 20px; top: 30px; }
+  .three-up { grid-template-columns: 1fr; gap: 32px; }
+  .four-up { grid-template-columns: 1fr; gap: 28px; }
+  .bigstats { grid-template-columns: 1fr; }
+  .bigstat:nth-child(1) { padding-right: 0; border-right: none; padding-bottom: 32px; }
+  .bigstat:nth-child(2) { padding-left: 0; padding-top: 32px; }
+  .pressure { grid-template-columns: 1fr; border-top: 1px solid var(--rule); }
+  .pressure-col { padding: 28px 0; border-right: none; border-bottom: 1px solid var(--rule); }
+  .compete-row { grid-template-columns: 1fr; gap: 8px; }
+  .cost-grid { grid-template-columns: 1fr; }
+  .values-grid { grid-template-columns: 1fr; }
+  .value-cell:nth-child(odd), .value-cell:nth-child(even) { padding: 32px 0; border-right: none; }
+  .value-sub, .value-cell p { padding-left: 0; }
+  .binary { grid-template-columns: 1fr; }
+  .binary > div:first-child { padding-right: 0; padding-bottom: 32px; border-right: none; border-bottom: 1px solid var(--rule); }
+  .binary > div:last-child { padding-left: 0; padding-top: 32px; }
+  .finding { grid-template-columns: 60px 1fr 32px; gap: 16px; }
+  .finding-num { font-size: 36px; }
+  .gap-row { grid-template-columns: 1fr; gap: 16px; }
+  .quote-grid { grid-template-columns: 1fr; }
+  .q-cell { padding: 28px 0 !important; border-right: none; }
+  .method-summary { grid-template-columns: 1fr 1fr; }
+  .method-step { grid-template-columns: 1fr; gap: 20px; }
+  .ms-num-big { font-size: 56px; }
+  .photo-strip { grid-template-columns: 1fr; }
+  .repr { grid-template-columns: 1fr; }
+  .repr-cell:nth-child(odd), .repr-cell:nth-child(even) { padding: 28px 0; border-right: none; }
+  .conclusions { grid-template-columns: 1fr; }
+  .nav-bottom { flex-direction: column; gap: 24px; align-items: stretch; }
+  .nav-link.next { text-align: left; }
+  .mobile-menu.open { display: block !important; }
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 60px; left: 0; right: 0; bottom: 0;
+    background: var(--paper);
+    z-index: 100;
+    padding: 32px 24px;
+    overflow-y: auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- LOGO TEMPLATE (verstopt, hergebruikt via JS) -->
+<svg style="display:none">
+  <symbol id="logo-rensa" viewBox="0 0 240 80">
+    <text class="word" x="0" y="50" font-size="56">RENSA</text>
+    <line class="rule" x1="0" y1="59" x2="220" y2="59"/>
+    <text class="tagline" x="2" y="74" font-size="9.5">FAMILY COMPANY</text>
+  </symbol>
+</svg>
+
+<!-- MOBILE BAR -->
+<div class="mobile-bar">
+  <svg class="rensa-logo" viewBox="0 0 240 80"><use href="#logo-rensa"/></svg>
+  <span class="mobile-current" id="mobileCurrent">Welkom</span>
+  <button class="mobile-toggle" onclick="toggleMobileMenu()">Menu</button>
+</div>
+<div class="mobile-menu" id="mobileMenu"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand-block">
+    <svg class="rensa-logo" viewBox="0 0 240 80"><use href="#logo-rensa"/></svg>
+    <div class="brand-line">Business Case</div>
+    <div class="brand-doc">CO₂-data ontsluiten</div>
+  </div>
+  <nav class="s-nav">
+    <button class="s-tab active" data-tab="welkom"><span class="s-tab-num">01</span><span>Welkom</span></button>
+    <button class="s-tab" data-tab="waarde"><span class="s-tab-num">02</span><span>De waarde</span></button>
+    <button class="s-tab" data-tab="urgentie"><span class="s-tab-num">03</span><span>De urgentie</span></button>
+    <button class="s-tab" data-tab="rol"><span class="s-tab-num">04</span><span>Rensa's rol</span></button>
+    <button class="s-tab" data-tab="resultaten"><span class="s-tab-num">05</span><span>Resultaten</span></button>
+    <button class="s-tab" data-tab="verantwoording"><span class="s-tab-num">06</span><span>Verantwoording</span></button>
+  </nav>
+  <div class="s-foot">
+    <strong>Finn van Aken</strong><br>
+    Afstudeerstage<br>
+    Mei 2026
+  </div>
+</aside>
+
+<main>
+
+<!-- ════════ TAB 1: WELKOM ════════ -->
+<section class="page active" id="page-welkom">
+  <div class="welkom-hero">
+    <div class="welkom-hero-text">
+      <div class="hero-meta"><span class="hero-meta-mark">●</span> Hoofdstuk 01 · Welkom</div>
+      <h1 class="hero-title">De <em>duurzame</em><br>keuze.</h1>
+      <p class="hero-lead">Waarom Rensa nu een rol moet pakken in het ontsluiten van CO₂-data richting klanten.</p>
+      <p class="hero-lead-sub">Dit document dient als het schetsen van de situatie, wat is er aan de hand, en waarom is het een gemiste kans dat er nog niks mee gebeurd.</p>
+      <p class="hero-lead-sub">Een concreet plan met, hoe ik denk dat Rensa dit probleem moet oplossen, volgt in een implementatieplan.</p>
+      <p class="hero-contact">Voor vragen of bronnen neem contact op met <a href="mailto:fvanaken@rensafamily.company">fvanaken@rensafamily.company</a></p>
+    </div>
+    <div class="welkom-hero-visual">
+      <img src="https://images.unsplash.com/photo-1581094288338-2314dddb7ece?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" alt="Industriële leidingen en installatietechniek">
+      <div class="welkom-hero-stamp">
+        <svg class="rensa-logo" viewBox="0 0 240 80"><use href="#logo-rensa"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Inhoudsopgave · 6 hoofdstukken</div>
+    <h2 class="sec-title">Opbouw van deze <em>business case</em>.</h2>
+    <p class="sec-lead">De hoofdstukken bouwen van breed naar concreet. Eerst de waarde en urgentie, daarna de rol van Rensa, de onderzoeksresultaten en de verantwoording.</p>
+
+    <div class="findings" style="border-top: 2px solid var(--ink);">
+      <div class="finding" onclick="showTab('waarde')">
+        <div class="finding-num">02</div>
+        <div class="finding-content">
+          <h3>De waarde</h3>
+          <p>Wat levert het ontsluiten van CO₂-data op voor klanten en voor Rensa zelf, en waarom is de huidige situatie niet genoeg.</p>
+        </div>
+        <div class="finding-toggle">→</div>
+      </div>
+      <div class="finding" onclick="showTab('urgentie')">
+        <div class="finding-num">03</div>
+        <div class="finding-content">
+          <h3>De urgentie</h3>
+          <p>Waarom is dit een probleem waar Rensa nu actie in moet ondernemen, niet over een jaar of twee jaar.</p>
+        </div>
+        <div class="finding-toggle">→</div>
+      </div>
+      <div class="finding" onclick="showTab('rol')">
+        <div class="finding-num">04</div>
+        <div class="finding-content">
+          <h3>Rensa's rol</h3>
+          <p>Waarom Rensa specifiek het voortouw moet nemen, gekoppeld aan de eigen kernwaarden en marktpositie.</p>
+        </div>
+        <div class="finding-toggle">→</div>
+      </div>
+      <div class="finding" onclick="showTab('resultaten')">
+        <div class="finding-num">05</div>
+        <div class="finding-content">
+          <h3>Resultaten</h3>
+          <p>De belangrijkste bevindingen uit het onderzoek, met de kloof tussen vraag en aanbod als kern.</p>
+        </div>
+        <div class="finding-toggle">→</div>
+      </div>
+      <div class="finding" onclick="showTab('verantwoording')">
+        <div class="finding-num">06</div>
+        <div class="finding-content">
+          <h3>Verantwoording</h3>
+          <p>Hoe ik tot deze conclusies ben gekomen en waarom de bevindingen representatief zijn voor de markt waarin Rensa opereert.</p>
+        </div>
+        <div class="finding-toggle">→</div>
+      </div>
+    </div>
+
+    <div class="statement">
+      <div class="statement-tag">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="14,7 21,7 21,14"/></svg>
+        Kernboodschap
+      </div>
+      <h3>Niet wachten,<br><em>voortrekken</em>.</h3>
+      <p>Klanten verwachten het. Concurrenten bewegen al. Regelgeving komt dichterbij. Wachten is geen neutrale keuze, maar een risico op achterstand.</p>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-link" disabled><span class="nav-link-tag">Vorige</span><span class="nav-link-name">—</span></button>
+    <button class="nav-link next" onclick="showTab('waarde')"><span class="nav-link-tag">02 · Volgende</span><span class="nav-link-name">De waarde →</span></button>
+  </div>
+</section>
+
+<!-- ════════ TAB 2: WAARDE ════════ -->
+<section class="page" id="page-waarde">
+  <div class="hero">
+    <div class="hero-meta"><span class="hero-meta-mark">●</span> Hoofdstuk 02 · De waarde</div>
+    <div class="hero-num">02</div>
+    <div class="hero-content">
+      <h1 class="hero-title">Wat <em>data ontsluiten</em><br>oplevert.</h1>
+      <p class="hero-lead">CO₂-data ontsluiten is geen losse compliance-actie. Het raakt klantbehoud, marktpositie en vertrouwen in de keten tegelijk.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Vier soorten waarde</div>
+    <h2 class="sec-title">Eén handeling, <em>vier soorten waarde</em>.</h2>
+    <p class="sec-lead">Het neutraal ontsluiten van productdata creëert waarde op vier niveaus. Deze heb ik hieronder uitgelicht.</p>
+
+    <div class="four-up">
+      <div>
+        <div class="tu-head">
+          <div class="tu-tag">01 · Commercieel</div>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="1"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>
+        </div>
+        <h3>Klantbehoud bij grote installateurs</h3>
+        <p>Grote installateurs hebben CO₂-data nodig voor eigen rapportage en aanbestedingen. Rensa blijft relevanter wanneer klanten deze data via hun bestaande inkoopproces krijgen.</p>
+      </div>
+      <div>
+        <div class="tu-head">
+          <div class="tu-tag">02 · Strategisch</div>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </div>
+        <h3>Vooroplopen in markttransitie</h3>
+        <p>De sector beweegt naar datatransparantie. Wie nu processen, partners en datastromen opbouwt, voorkomt later een implementatie onder tijdsdruk.</p>
+      </div>
+      <div>
+        <div class="tu-head">
+          <div class="tu-tag">03 · Relationeel</div>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l4-4 4 4-2 2-2-2"/><path d="M2 13l5-5 5 5-2 2-2-2"/><path d="M11 13l5-5"/></svg>
+        </div>
+        <h3>Geloofwaardige ketenrol</h3>
+        <p>Door transparant data door te geven en niet zelf te scoren, positioneert Rensa zich als betrouwbare ketenpartner in plaats van als commerciële beoordelaar.</p>
+      </div>
+      <div>
+        <div class="tu-head">
+          <div class="tu-tag">04 · Klimaat</div>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 5-9 9-9 0 0 4 8 4 12s-3 4-6 4z"/><path d="M11 20s-1-4 1-7"/></svg>
+        </div>
+        <h3>Bijdrage aan minder uitstoot</h3>
+        <p>Deze waarde gaat verder dan één klant of project. Betere beschikbaarheid van CO₂-data zorgt voor meer transparantie in de keten. Dat helpt klanten bewuster te kiezen en stimuleert leveranciers hun producten te verbeteren.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo strip als visuele break -->
+  <div class="sec" style="border-top:none; padding-top:0;">
+    <div class="photo-strip">
+      <div class="photo-strip-item">
+        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Modern kantoor en utiliteit">
+        <span class="photo-strip-label">Utiliteit</span>
+      </div>
+      <div class="photo-strip-item">
+        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Modern gebouw">
+        <span class="photo-strip-label">Bouw</span>
+      </div>
+      <div class="photo-strip-item">
+        <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Duurzaamheid en natuur">
+        <span class="photo-strip-label">Duurzaamheid</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Van nice to have naar must have</div>
+    <h2 class="sec-title">De vraag is niet meer <em>hypothetisch</em>.</h2>
+    <p class="sec-lead">In de klantgesprekken kwam de boodschap consistent terug: productdata schuift snel op van wens naar vereiste. Twee cijfers vatten samen waarom dit voor klanten urgent is.</p>
+
+    <div class="bigstats">
+      <div class="bigstat">
+        <div class="bs-tag">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+          Verwachting van klanten
+        </div>
+        <div class="bs-num"><em>1</em> jaar</div>
+        <div class="bs-desc">De meeste klanten verwachten dat productdata binnen korte tijd een harde eis wordt in vrijwel alle grotere projecten.</div>
+      </div>
+      <div class="bigstat">
+        <div class="bs-tag">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Waar de uitstoot zit
+        </div>
+        <div class="bs-num">In <em>de producten</em></div>
+        <div class="bs-desc">Voor veel klanten zit het grootste deel van de impact niet in transport of kantoorprocessen, maar in de toegepaste producten.</div>
+      </div>
+    </div>
+
+    <div class="pull">
+      <p class="pull-text">Ik denk binnen nu en een jaar, en misschien is het drie jaar, maar het gaat komen. We bereiden ons er nu al op voor.</p>
+      <div class="pull-source">Grote installateur · Key account</div>
+    </div>
+
+    <div class="statement">
+      <div class="statement-tag">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1 4-2 5l-1 1v3H8v-3l-1-1c-1-1-2-2.5-2-5a7 7 0 0 1 7-7z"/></svg>
+        Kernboodschap
+      </div>
+      <h3>Van <em>nice to have</em><br>naar must have.</h3>
+      <p>Niet meer de vraag is óf dit komt, maar wanneer en in welke vorm. Rensa kan die overgang voor klanten eenvoudiger maken.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Wat er nu niet werkt</div>
+    <h2 class="sec-title">De huidige situatie loopt vast op <em>fragmentatie</em>.</h2>
+    <p class="sec-lead">Data bestaat vaak wel, maar staat niet op de plek waar klanten keuzes maken. Hoe een betere situatie er precies uit komt te zien, werk ik verder uit in het implementatieplan.</p>
+
+    <div class="problem">
+      <div class="problem-tag">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        Huidige situatie · losse PDF's en losse bronnen
+      </div>
+      <div>
+        <h4>Geen goede vergelijking mogelijk</h4>
+        <ul>
+          <li>EPD's en LCA's staan verspreid over leverancierssites en onze webshop</li>
+          <li>Klant moet per artikel zoeken en handmatig verwerken</li>
+          <li>Data staat los van offerte, ERP en bestelproces</li>
+          <li>Bij grote orders is dit praktisch onwerkbaar</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pull">
+      <p class="pull-text">Je zou gek zijn om bij duizend artikelen elk PDFje los te openen.</p>
+      <div class="pull-source">Leverancier · Productdata</div>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-link" onclick="showTab('welkom')"><span class="nav-link-tag">01 · Vorige</span><span class="nav-link-name">← Welkom</span></button>
+    <button class="nav-link next" onclick="showTab('urgentie')"><span class="nav-link-tag">03 · Volgende</span><span class="nav-link-name">De urgentie →</span></button>
+  </div>
+</section>
+
+<!-- ════════ TAB 3: URGENTIE ════════ -->
+<section class="page" id="page-urgentie">
+  <div class="hero">
+    <div class="hero-meta"><span class="hero-meta-mark">●</span> Hoofdstuk 03 · De urgentie</div>
+    <div class="hero-num">03</div>
+    <div class="hero-content">
+      <h1 class="hero-title">Waarom <em>nu actie</em><br>nodig is.</h1>
+      <p class="hero-lead">De urgentie komt niet uit één bron. Klantvraag, regelgeving en concurrentie bewegen tegelijk en versterken elkaar.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Drie samenlopende drukken</div>
+    <h2 class="sec-title">Het probleem komt niet uit één hoek, <em>maar uit drie tegelijk</em>.</h2>
+    <p class="sec-lead">Wat dit dossier urgent maakt, is dat klantvraag, regelgeving en concurrentie alle drie tegelijk in beweging zijn en elkaar versterken in plaats van afzwakken.</p>
+
+    <div class="pressure">
+      <div class="pressure-col">
+        <div class="pressure-icon-wrap">
+          <div class="pressure-num">01</div>
+          <svg class="pressure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21H4.6a.6.6 0 0 1-.6-.6V3"/><path d="M7 14l4-4 4 4 6-6"/></svg>
+        </div>
+        <h4>Klanten kunnen geen bewuste keuze maken</h4>
+        <p>Zonder gestructureerde data kunnen klanten producten niet vergelijken op duurzaamheid. De behoefte is er, maar de ondersteuning ontbreekt nog.</p>
+      </div>
+      <div class="pressure-col">
+        <div class="pressure-icon-wrap">
+          <div class="pressure-num">02</div>
+          <svg class="pressure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <h4>Regelgeving komt dichterbij</h4>
+        <p>CSRD, Digital Product Passport en de NMD vergroten de druk op betrouwbare en herleidbare productdata.</p>
+      </div>
+      <div class="pressure-col">
+        <div class="pressure-icon-wrap">
+          <div class="pressure-num">03</div>
+          <svg class="pressure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </div>
+        <h4>Concurrenten bewegen al</h4>
+        <p>Rexel en Technische Unie hebben al zichtbare stappen gezet. Rensa is op dit thema nog beperkt zichtbaar in de markt.</p>
+      </div>
+    </div>
+
+    <div class="pull">
+      <p class="pull-text">Als we allemaal gaan wachten tot onze klanten erom vragen, dan ben je nog wel even bezig.</p>
+      <div class="pull-source">Grote installateur · Key account</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Concurrentielandschap</div>
+    <h2 class="sec-title">De concurrentie <em>beweegt al meetbaar</em>.</h2>
+    <p class="sec-lead">Rensa is niet de eerste die deze beweging ziet. Dat verandert het plaatje van vooroplopen naar inhalen.</p>
+
+    <div class="compete">
+      <div class="compete-row">
+        <div class="compete-name">Rexel</div>
+        <div class="compete-desc">Carbon Tracker en Duurzame Keuze, eigen rating per productgroep</div>
+        <div class="compete-status live">Live</div>
+      </div>
+      <div class="compete-row">
+        <div class="compete-name">Technische Unie</div>
+        <div class="compete-desc">Schneider Environmental Data Program, LCA per product</div>
+        <div class="compete-status live">Live</div>
+      </div>
+      <div class="compete-row">
+        <div class="compete-name">Wasco</div>
+        <div class="compete-desc">Volgt sectorroutekaart via Techniek Nederland en 2BA</div>
+        <div class="compete-status partial">Beperkt</div>
+      </div>
+      <div class="compete-row is-rensa">
+        <div class="compete-name">
+          <svg class="rensa-logo" viewBox="0 0 240 80" style="width:70px;height:auto;"><use href="#logo-rensa"/></svg>
+        </div>
+        <div class="compete-desc">Enkel losse EPD's in PDF-bestanden zichtbaar op de webpagina van sommige producten</div>
+        <div class="compete-status behind">Achter</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Kosten van afwachten</div>
+    <h2 class="sec-title">Wachten is geen <em>neutrale keuze</em>.</h2>
+    <p class="sec-lead">In een markt waar grote spelers in beweging komen, betekent stilstand achteruitgang. Drie kosten zijn op basis van klantgesprekken concreet zichtbaar.</p>
+
+    <div class="cost-grid">
+      <div class="cost-cell">
+        <div class="cost-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7c-1.5-2.4-4-4-7-4-5 0-9 4-9 9s4 9 9 9c3 0 5.5-1.6 7-4"/><line x1="3" y1="11" x2="14" y2="11"/><line x1="3" y1="14" x2="14" y2="14"/></svg>
+        </div>
+        <h4>Klanten zoeken elders</h4>
+        <p>Bij grotere tenders wacht de klant niet tot Rensa klaar is. De klant kiest voor de partij die de data al kan leveren.</p>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        </div>
+        <h4>Implementatie onder druk</h4>
+        <p>Wat nu rustig opgebouwd kan worden, moet later mogelijk in korte tijd onder externe druk worden gerealiseerd.</p>
+      </div>
+      <div class="cost-cell">
+        <div class="cost-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,7 9,13 13,9 21,17"/><polyline points="14,17 21,17 21,10"/></svg>
+        </div>
+        <h4>Erosie van geloofwaardigheid</h4>
+        <p>Als Rensa zich duurzaam profileert maar concurrenten verder zijn in CO₂-data, verzwakt dat de geloofwaardigheid.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-link" onclick="showTab('waarde')"><span class="nav-link-tag">02 · Vorige</span><span class="nav-link-name">← De waarde</span></button>
+    <button class="nav-link next" onclick="showTab('rol')"><span class="nav-link-tag">04 · Volgende</span><span class="nav-link-name">Rensa's rol →</span></button>
+  </div>
+</section>
+
+<!-- ════════ TAB 4: ROL ════════ -->
+<section class="page" id="page-rol">
+  <div class="hero">
+    <div class="hero-meta"><span class="hero-meta-mark">●</span> Hoofdstuk 04 · Rensa's rol</div>
+    <div class="hero-num">04</div>
+    <div class="hero-content">
+      <h1 class="hero-title">Waarom <em>Rensa</em> het<br>voortouw moet nemen.</h1>
+      <p class="hero-lead">Rensa zit als technische groothandel precies tussen fabrikant en installateur. Dat maakt Rensa een logische vertaler, standaardzetter en kennisdeler.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Aansluiting kernwaarden</div>
+    <h2 class="sec-title">Geen nieuw thema, <em>operationalisering van bestaande waarden</em>.</h2>
+    <p class="sec-lead">Het ontsluiten van CO₂-data is geen nieuw los thema. Het maakt bestaande waarden concreet: duurzaamheid, innovatie, marktleiderschap en samenwerking in de keten.</p>
+
+    <div class="values-grid">
+      <div class="value-cell">
+        <div class="value-row">
+          <div class="value-num-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 5-9 9-9 0 0 4 8 4 12s-3 4-6 4z"/><path d="M11 20s-1-4 1-7"/></svg>
+          </div>
+          <h4>Duurzaamheid</h4>
+        </div>
+        <div class="value-sub">Eigen doel én klantbehoefte</div>
+        <p>Productdata richting klanten verlengt Rensa's duurzaamheidsambitie naar de keten.</p>
+      </div>
+      <div class="value-cell">
+        <div class="value-row">
+          <div class="value-num-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1 4-2 5l-1 1v3H8v-3l-1-1c-1-1-2-2.5-2-5a7 7 0 0 1 7-7z"/></svg>
+          </div>
+          <h4>Business development</h4>
+        </div>
+        <div class="value-sub">Toonaangevende innovatie</div>
+        <p>CO₂-dataontsluiting past bij de beweging naar digitale, datagedreven klantwaarde.</p>
+      </div>
+      <div class="value-cell">
+        <div class="value-row">
+          <div class="value-num-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          </div>
+          <h4>Eerst de beste, dan de grootste</h4>
+        </div>
+        <div class="value-sub">Richting geven aan de markt</div>
+        <p>Wie het juiste model neerzet, maakt het verschil tussen volgen en richting geven.</p>
+      </div>
+      <div class="value-cell">
+        <div class="value-row">
+          <div class="value-num-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <h4>Samenwerken in de keten</h4>
+        </div>
+        <div class="value-sub">Open en transparant</div>
+        <p>Geen eigen rekenmagie, maar betrouwbare data delen vanuit bron en keten.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Voortrekkersrol kennisdeling</div>
+    <h2 class="sec-title">Waarom Rensa <em>het voortouw</em> moet nemen in kennisdeling.</h2>
+    <p class="sec-lead">Een groothandel zit per definitie tussen fabrikant en installateur in. Dat is geen passieve positie, dat is een vertaalpositie. Wie deze rol pakt, definieert de standaard.</p>
+
+    <div class="three-up">
+      <div>
+        <div class="tu-head">
+          <div class="tu-tag">A · Kennisbrug</div>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <h3>Vertaler tussen fabrikant en installateur</h3>
+        <p>Fabrikanten leveren EPD's en LCA's. Installateurs hebben uitkomsten en context nodig. Rensa kan die vertaalslag maken.</p>
+      </div>
+      <div>
+        <div class="tu-head">
+          <div class="tu-tag">B · Standaardzetter</div>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h20"/><path d="M2 12h20"/><path d="M2 17h20"/><circle cx="6" cy="7" r="2" fill="currentColor"/><circle cx="14" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="17" r="2" fill="currentColor"/></svg>
+        </div>
+        <h3>Definieert wat goede data is</h3>
+        <p>Als grote inkoper kan Rensa eisen stellen aan datakwaliteit, vorm en toegankelijkheid.</p>
+      </div>
+      <div>
+        <div class="tu-head">
+          <div class="tu-tag">C · Kennisdeler</div>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Brengt de sector verder</h3>
+        <p>Door kennis te delen via klanten, branchepartners en bijeenkomsten versterkt Rensa zijn reputatie als kennispartner.</p>
+      </div>
+    </div>
+
+    <div class="pull">
+      <p class="pull-text">De groothandel moet eigenlijk de CO₂-data beter inzichtelijk maken. Daar zit jullie kracht.</p>
+      <div class="pull-source">Grote installateur · Utiliteit</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Eén duidelijk principe</div>
+    <h2 class="sec-title">Wat Rensa <em>vooral niet</em> moet gaan doen.</h2>
+    <p class="sec-lead">De richting is duidelijk: Rensa moet data toegankelijk maken, maar niet zelf ongecertificeerde labels of berekeningen verzinnen.</p>
+
+    <div class="binary">
+      <div>
+        <div class="binary-tag">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Wel doen
+        </div>
+        <h4>Productdata toegankelijk maken</h4>
+        <p>Data van fabrikanten direct ontsluiten, leveranciers stimuleren, logistieke data delen en samenwerken met gecertificeerde partners.</p>
+      </div>
+      <div class="dont">
+        <div class="binary-tag dont">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Niet doen
+        </div>
+        <h4>Zelf scores verzinnen</h4>
+        <p>Geen eigen duurzaamheidsbadges, geen onduidelijke berekeningen en geen claims die niet door de bron worden gedragen.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-link" onclick="showTab('urgentie')"><span class="nav-link-tag">03 · Vorige</span><span class="nav-link-name">← De urgentie</span></button>
+    <button class="nav-link next" onclick="showTab('resultaten')"><span class="nav-link-tag">05 · Volgende</span><span class="nav-link-name">Resultaten →</span></button>
+  </div>
+</section>
+
+<!-- ════════ TAB 5: RESULTATEN ════════ -->
+<section class="page" id="page-resultaten">
+  <div class="hero">
+    <div class="hero-meta"><span class="hero-meta-mark">●</span> Hoofdstuk 05 · Resultaten</div>
+    <div class="hero-num">05</div>
+    <div class="hero-content">
+      <h1 class="hero-title">De <em>belangrijkste</em><br>bevindingen.</h1>
+      <p class="hero-lead">De volgende zes resultaten vormen samen de basis van de aanbeveling: ontsluit data, maar interpreteer deze niet zelf.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Zes hoofdbevindingen</div>
+    <h2 class="sec-title">Klik op een bevinding voor de <em>onderbouwing</em>.</h2>
+    <p class="sec-lead">De bevindingen zijn op volgorde van strategisch gewicht. Ze vormen samen de basis van de aanbeveling om data te ontsluiten zonder zelf te interpreteren.</p>
+
+    <div class="findings">
+      <div class="finding" onclick="toggleFinding(this)">
+        <div class="finding-num">01</div>
+        <div class="finding-content">
+          <h3>De waarde zit in ontsluiten, niet in eigen interpretatie</h3>
+          <p>Klanten willen objectieve data, geen Rensa-score. Eigen labels worden snel gezien als marketing en kunnen vertrouwen ondermijnen.</p>
+          <div class="finding-extra"><strong>Onderbouwing:</strong> Meerdere klanten gaven aan geen behoefte te hebben aan een eigen Rensa-score. Transparante doorgifte, eventueel via gecertificeerde derden, sluit beter aan op de behoefte. Ze verwezen ook vaak naar het groene boompje van de TU, dit is volgens veel klanten (en leveranciers) niet de juiste manier om dit probleem aan te pakken.</div>
+        </div>
+        <div class="finding-toggle">+</div>
+      </div>
+      <div class="finding" onclick="toggleFinding(this)">
+        <div class="finding-num">02</div>
+        <div class="finding-content">
+          <h3>Integratie in offerte en ERP is belangrijker dan de webshop</h3>
+          <p>Grote accounts bestellen vaak via eigen ERP-systemen. Data moet dus beschikbaar zijn op het moment dat de keuze wordt gemaakt.</p>
+          <div class="finding-extra"><strong>Onderbouwing:</strong> Webshops zijn vooral relevant voor kleinere of losse bestellingen. Voor grote klanten zit de echte waarde in integratie in offerte, ERP of API-koppelingen. Een stap in de goede richting zou bijvoorbeeld al zijn om minstens ervoor te zorgen dat de producten die een EPD hebben ook meegestuurd worden naar klanten die via ERP bestellen.</div>
+        </div>
+        <div class="finding-toggle">+</div>
+      </div>
+      <div class="finding" onclick="toggleFinding(this)">
+        <div class="finding-num">03</div>
+        <div class="finding-content">
+          <h3>Leveranciers verschillen sterk in gereedheid en kennis</h3>
+          <p>De helft van de geïnterviewde leveranciers levert al EPD-data. De andere helft loopt achter door tijd, kosten en beperkte kennis.</p>
+          <div class="finding-extra"><strong>Onderbouwing:</strong> Capaciteit, kosten en kennis spelen allemaal een grote rol bij het niet leveren van data. Het gebrek aan kennis rondom dit onderwerp bij sommige leveranciers is opvallend, dit resulteert in een terughoudende houding. Druk én kennisdeling vanuit Rensa als grote inkoper kan deze drempels verlagen.</div>
+        </div>
+        <div class="finding-toggle">+</div>
+      </div>
+      <div class="finding" onclick="toggleFinding(this)">
+        <div class="finding-num">04</div>
+        <div class="finding-content">
+          <h3>Zonder servicelife is data niet vergelijkbaar</h3>
+          <p>Een CO₂-waarde zegt weinig zonder levensduur. Klanten beginnen levensduur als onderdeel van de data te eisen.</p>
+          <div class="finding-extra"><strong>Onderbouwing:</strong> Een product met 10 kg CO₂ over 10 jaar is niet direct vergelijkbaar met 20 kg CO₂ over 50 jaar. Zonder levensduur vergelijk je appels met peren. Brancheorganisaties wijzen hier expliciet op als kwaliteitsvereiste.</div>
+        </div>
+        <div class="finding-toggle">+</div>
+      </div>
+      <div class="finding" onclick="toggleFinding(this)">
+        <div class="finding-num">05</div>
+        <div class="finding-content">
+          <h3>De gebruiksfase B6 is doorslaggevend voor installatietechniek</h3>
+          <p>Bij verwarming en ventilatie zit de grootste impact vaak in de gebruiksfase. Daarom is B6-data extra relevant.</p>
+          <div class="finding-extra"><strong>Onderbouwing:</strong> Leveranciersdata over reëel verbruik in B6 is nog beperkt en vaak gebaseerd op aannames. Hier kan Rensa kwaliteitseisen helpen aanscherpen.</div>
+        </div>
+        <div class="finding-toggle">+</div>
+      </div>
+      <div class="finding" onclick="toggleFinding(this)">
+        <div class="finding-num">06</div>
+        <div class="finding-content">
+          <h3>Eigen logistiek is een directe Scope 3-bron voor klanten</h3>
+          <p>Rensa beschikt over eigen transportdata (BigMile) en heeft een sterke positie op duurzame logistiek. Die data is bruikbaar voor klantreporting.</p>
+          <div class="finding-extra"><strong>Onderbouwing:</strong> Klanten met rapportageverplichtingen kunnen transportinformatie gebruiken in hun Scope 3-rapportage. Rensa loopt hier al voorop, maar maakt dit nog niet zichtbaar genoeg.</div>
+        </div>
+        <div class="finding-toggle">+</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Visualisatie · de kloof</div>
+    <h2 class="sec-title">Per thema: <em>klantvraag</em> versus <em>leveranciersaanbod</em>.</h2>
+    <p class="sec-lead">Klik op een thema voor toelichting. De kloof tussen vraag en aanbod is precies de ruimte waarin Rensa als ketenpartij waarde kan toevoegen.</p>
+
+    <div class="gap" id="gapContainer"></div>
+    <div class="gap-legend">
+      <div class="gap-legend-item"><span class="gap-legend-dot" style="background:var(--red)"></span>Klantvraag</div>
+      <div class="gap-legend-item"><span class="gap-legend-dot" style="background:var(--ink)"></span>Leveranciersaanbod</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Stemmen uit de keten</div>
+    <h2 class="sec-title">Wat <em>klanten en leveranciers</em> zeggen.</h2>
+    <p class="sec-lead">Een dwarsdoorsnede van de gesprekken. Geanonimiseerd, maar onverkort qua strekking.</p>
+
+    <div class="quote-grid">
+      <div class="q-cell"><div class="q-label">Leverancier · Commercieel vraagstuk</div><p>Bij het ontsluiten van niet gecertificeerde data wordt het niet meer een duurzaamheidsvraagstuk, dan wordt het een commercieel vraagstuk.</p><div class="src">Leverancier · Productdata</div></div>
+      <div class="q-cell"><div class="q-label">Brancheorganisatie · CO₂ first</div><p>CO₂ first, de rest kan wachten. Geen energie verspillen aan andere milieu-indicatoren.</p><div class="src">Brancheorganisatie</div></div>
+      <div class="q-cell"><div class="q-label">Brancheorganisatie · Start praktisch</div><p>Laat perfectie niet de vijand zijn van het goede.</p><div class="src">Brancheorganisatie</div></div>
+      <div class="q-cell"><div class="q-label">Grote installateur · Objectiviteit</div><p>De LCA-waarde is voor iedereen hetzelfde en dat moet ook zo zijn.</p><div class="src">Grote installateur · Key account</div></div>
+      <div class="q-cell"><div class="q-label">Grote installateur · Rol groothandel</div><p>De groothandel moet eigenlijk de CO₂-data beter inzichtelijk maken. Daar zit jullie kracht.</p><div class="src">Grote installateur · Utiliteit</div></div>
+      <div class="q-cell"><div class="q-label">Leverancier · Gebruiksgemak</div><p>Je zou gek zijn om bij duizend artikelen elk PDFje los te openen.</p><div class="src">Leverancier · Productdata</div></div>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-link" onclick="showTab('rol')"><span class="nav-link-tag">04 · Vorige</span><span class="nav-link-name">← Rensa's rol</span></button>
+    <button class="nav-link next" onclick="showTab('verantwoording')"><span class="nav-link-tag">06 · Volgende</span><span class="nav-link-name">Verantwoording →</span></button>
+  </div>
+</section>
+
+<!-- ════════ TAB 6: VERANTWOORDING ════════ -->
+<section class="page" id="page-verantwoording">
+  <div class="hero">
+    <div class="hero-meta"><span class="hero-meta-mark">●</span> Hoofdstuk 06 · Verantwoording</div>
+    <div class="hero-num">06</div>
+    <div class="hero-content">
+      <h1 class="hero-title">Hoe de <em>conclusies</em><br>zijn opgebouwd.</h1>
+      <p class="hero-lead">De business case rust op klantinterviews, leveranciersgesprekken, interne Rensa-input en deskresearch. Deze lijnen vullen elkaar aan.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Onderzoeksopzet in cijfers</div>
+    <h2 class="sec-title">Wat is er <em>gedaan</em>.</h2>
+    <p class="sec-lead">Het onderzoek bestaat uit vier complementaire pijlers, gericht op vraag, aanbod, interne uitvoerbaarheid en bredere context.</p>
+
+    <div class="method-summary">
+      <div class="ms-cell">
+        <svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <div class="ms-num">8</div>
+        <div class="ms-label">Klantinterviews</div>
+      </div>
+      <div class="ms-cell">
+        <svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <div class="ms-num">8</div>
+        <div class="ms-label">Leveranciersgesprekken</div>
+      </div>
+      <div class="ms-cell">
+        <svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><circle cx="12" cy="11" r="1.5" fill="currentColor"/></svg>
+        <div class="ms-num">∞</div>
+        <div class="ms-label">Constante interne gesprekken</div>
+      </div>
+      <div class="ms-cell">
+        <svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <div class="ms-num">∞</div>
+        <div class="ms-label">Literatuur en deskresearch</div>
+      </div>
+    </div>
+
+    <h2 class="sec-title" style="margin-top: 56px;">Vier complementaire <em>onderzoekslijnen</em>.</h2>
+
+    <div>
+      <div class="method-step">
+        <div class="ms-num-big">1</div>
+        <div>
+          <h4>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Klantinterviews
+          </h4>
+          <p>Vaststellen of er vraag is, hoe die vraag zich uit en welke vorm van data klanten daadwerkelijk willen.</p>
+          <ul>
+            <li>Mix van woningbouw en utiliteit</li>
+            <li>Zowel mid-large als enterprise installateurs</li>
+            <li>Inclusief sectororganisaties voor breder marktbeeld</li>
+          </ul>
+        </div>
+      </div>
+      <div class="method-step">
+        <div class="ms-num-big">2</div>
+        <div>
+          <h4>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            Leveranciersgesprekken
+          </h4>
+          <p>Inzicht in beschikbaarheid, drempels, kosten, 2BA-bereidheid en datakwaliteit.</p>
+          <ul>
+            <li>Vier leveranciers leveren al EPD- of LCA-data</li>
+            <li>Vier leveranciers nog niet, om drempels in beeld te brengen</li>
+            <li>Doorsnede van CV, warmtepompen, ventilatie, leiding en sanitair</li>
+          </ul>
+        </div>
+      </div>
+      <div class="method-step">
+        <div class="ms-num-big">3</div>
+        <div>
+          <h4>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/></svg>
+            Interne interviews
+          </h4>
+          <p>Toetsen wat technisch en organisatorisch haalbaar is binnen Rensa.</p>
+          <ul>
+            <li>Datamanagement, kwaliteit en categorymanagement</li>
+            <li>IT en e-commerce voor systeem- en kanaalintegratie</li>
+            <li>Logistiek en aanvullende stakeholders</li>
+          </ul>
+        </div>
+      </div>
+      <div class="method-step">
+        <div class="ms-num-big">4</div>
+        <div>
+          <h4>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Literatuur en deskresearch
+          </h4>
+          <p>De interviews plaatsen in bredere context van CSRD, DPP, NMD, 2BA, EN15804 en marktontwikkelingen.</p>
+          <ul>
+            <li>Wet- en regelgeving rond CSRD, DPP en NMD</li>
+            <li>Routekaarten en publicaties van Techniek Nederland en 2BA</li>
+            <li>Concurrentieontwikkelingen en marktnieuws</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Waarom dit beeld klopt</div>
+    <h2 class="sec-title">Waarom dit beeld <em>representatief</em> is.</h2>
+    <p class="sec-lead">Acht plus acht interviews lijken niet veel, maar de bevindingen zijn op verschillende manieren afgedekt om zeker te zijn dat ze de markt vertegenwoordigen waarin Rensa opereert.</p>
+
+    <div class="repr">
+      <div class="repr-cell">
+        <div class="repr-mark">01</div>
+        <h4>Spreiding over klantsegmenten</h4>
+        <p>De klanten dekken het spectrum van mid-large, enterprise, utiliteit, woningbouw en sectororganisaties. De boodschap was opvallend consistent, ondanks verschillen in omvang en specialisatie.</p>
+      </div>
+      <div class="repr-cell">
+        <div class="repr-mark">02</div>
+        <h4>Bewuste mix in leveranciers</h4>
+        <p>De leveranciers zijn bewust gekozen op wel en nog niet leverend. Daardoor zijn zowel succesfactoren als obstakels zichtbaar geworden.</p>
+      </div>
+      <div class="repr-cell">
+        <div class="repr-mark">03</div>
+        <h4>Triangulatie met sector- en interne bronnen</h4>
+        <p>Klant- en leveranciersinput is getoetst aan brancheorganisaties en interne stakeholders. Wanneer een bevinding op meerdere plekken overeind blijft, neemt de betrouwbaarheid toe.</p>
+      </div>
+      <div class="repr-cell">
+        <div class="repr-mark">04</div>
+        <h4>Aansluiting bij literatuur en markttrends</h4>
+        <p>De richting sluit aan bij 2BA, CSRD, Techniek Nederland en zichtbare concurrentiebewegingen. Het onderzoek staat niet los van de bredere beweging in de sector.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Beperkingen, eerlijk benoemd</div>
+    <h2 class="sec-title">Wat dit onderzoek <em>niet</em> kan.</h2>
+    <p class="sec-lead">Goede onderbouwing erkent ook waar het nog niet hard genoeg is. Drie eerlijke kanttekeningen.</p>
+
+    <div class="limits">
+      <div class="limit-row">
+        <div class="limit-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <h4>Geen kwantitatieve marktmeting</h4>
+          <p>De resultaten zijn kwalitatief en richtinggevend. Een brede statistische steekproef zou de conclusies nog harder maken.</p>
+        </div>
+      </div>
+      <div class="limit-row">
+        <div class="limit-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <h4>Momentopname</h4>
+          <p>Wet- en regelgeving verandert snel. De status moet binnen 6 tot 12 maanden opnieuw worden getoetst.</p>
+        </div>
+      </div>
+      <div class="limit-row">
+        <div class="limit-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="0.5" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <h4>Implementatie volgt apart</h4>
+          <p>Deze business case onderbouwt het waarom. Het concrete hoe hoort in een apart implementatieplan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-eyebrow">Tot besluit</div>
+    <h2 class="sec-title">De kern van deze <em>business case</em>.</h2>
+    <p class="sec-lead">Rensa kan klanten helpen duurzamere keuzes te maken door betrouwbare product- en logistieke data toegankelijk te maken in het bestaande aankoopproces. De waarde zit niet in eigen interpretatie, maar in transparantie, structuur en ketenregie.</p>
+
+    <div class="conclusions">
+      <div class="conc-cell">
+        <svg class="conc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <div class="conc-num">Conclusie 01</div>
+        <h4>Klantretentie</h4>
+        <p>Grote installateurs verwachten de data. Niet leveren betekent dat zij alternatieven zoeken.</p>
+      </div>
+      <div class="conc-cell">
+        <svg class="conc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div class="conc-num">Conclusie 02</div>
+        <h4>Voorsprong op regelgeving</h4>
+        <p>Wie nu bouwt aan data-infrastructuur, voorkomt later paniekimplementatie.</p>
+      </div>
+      <div class="conc-cell">
+        <svg class="conc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <div class="conc-num">Conclusie 03</div>
+        <h4>Geloofwaardige ketenrol</h4>
+        <p>Transparante doorgifte versterkt Rensa als ketenregisseur.</p>
+      </div>
+      <div class="conc-cell">
+        <svg class="conc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 5-9 9-9 0 0 4 8 4 12s-3 4-6 4z"/></svg>
+        <div class="conc-num">Conclusie 04</div>
+        <h4>Aansluiting kernwaarden</h4>
+        <p>Dit maakt bestaande Rensa-waarden concreet: duurzaam, innovatief en samenwerkend.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-bottom">
+    <button class="nav-link" onclick="showTab('resultaten')"><span class="nav-link-tag">05 · Vorige</span><span class="nav-link-name">← Resultaten</span></button>
+    <button class="nav-link next" onclick="showTab('welkom')"><span class="nav-link-tag">↺</span><span class="nav-link-name">Terug naar begin</span></button>
+  </div>
+</section>
+
+</main>
+
+<script>
+const tabNames = {
+  welkom: 'Welkom', waarde: 'De waarde', urgentie: 'De urgentie',
+  rol: "Rensa's rol", resultaten: 'Resultaten', verantwoording: 'Verantwoording'
+};
+
+function showTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.s-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`.s-tab[data-tab="${name}"]`).classList.add('active');
+  document.getElementById('mobileCurrent').textContent = tabNames[name];
+  closeMobileMenu();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function toggleFinding(el) { el.classList.toggle('open'); }
+
+document.querySelectorAll('.s-tab').forEach(btn => {
+  btn.addEventListener('click', () => showTab(btn.dataset.tab));
+});
+
+function toggleMobileMenu() {
+  const m = document.getElementById('mobileMenu');
+  if (m.innerHTML === '') {
+    m.innerHTML = `
+      <button class="s-tab" data-tab="welkom"><span class="s-tab-num">01</span><span>Welkom</span></button>
+      <button class="s-tab" data-tab="waarde"><span class="s-tab-num">02</span><span>De waarde</span></button>
+      <button class="s-tab" data-tab="urgentie"><span class="s-tab-num">03</span><span>De urgentie</span></button>
+      <button class="s-tab" data-tab="rol"><span class="s-tab-num">04</span><span>Rensa's rol</span></button>
+      <button class="s-tab" data-tab="resultaten"><span class="s-tab-num">05</span><span>Resultaten</span></button>
+      <button class="s-tab" data-tab="verantwoording"><span class="s-tab-num">06</span><span>Verantwoording</span></button>
+    `;
+    m.querySelectorAll('.s-tab').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+  }
+  m.classList.toggle('open');
+}
+function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+const gapData = [
+  { theme: 'CO₂ op artikelniveau', sub: 'Productdata, fase A1–A3', vraag: 90, aanbod: 45,
+    detail: 'Klantvraag is hoog en concreet. Grote installateurs willen CO₂-waarden bij elk artikel, met name voor de productiefase. <strong>Aanbod blijft achter:</strong> ongeveer de helft van de geïnterviewde leveranciers levert al EPD-data, de andere helft niet. Een externe EPD kost 500 tot 3.000 pond en moet elke vijf jaar worden vernieuwd.' },
+  { theme: 'EPD-vergelijkbaarheid', sub: 'Tussen fabrikanten', vraag: 85, aanbod: 30,
+    detail: 'Klanten willen producten objectief vergelijken. <strong>De praktijk is grilliger:</strong> verschillende verificatoren hanteren verschillende marges. Voorbeeld: twee leveranciers van vergelijkbare klimaatplafonds verschilden factor 5 in CO₂-waarde, puur door verschil in aangenomen levensduur.' },
+  { theme: 'Servicelife in data', sub: 'Levensduur per product', vraag: 70, aanbod: 25,
+    detail: 'Zonder servicelife vergelijk je appels met peren. Een product van 10 jaar met 10 kg CO₂ is minder duurzaam dan een product van 50 jaar met 20 kg CO₂. <strong>Klanten beginnen dit op te eisen,</strong> leveranciers leveren het zelden mee.' },
+  { theme: 'Transport en verpakkingen', sub: 'Scope 3 van de klant', vraag: 50, aanbod: 60,
+    detail: 'Hier is het gat klein en zelfs omgekeerd. <strong>Rensa heeft eigen transportdata</strong> (deels elektrisch, vier Lean & Green-sterren). Die data is direct relevant voor Scope 3 van klanten en is al beschikbaar.' },
+  { theme: 'Levenscyclusfase B6', sub: 'Energieverbruik in gebruik', vraag: 75, aanbod: 35,
+    detail: 'Voor installatietechniek is de gebruiksfase (B6) extra relevant, daar zit vaak het grootste deel van de footprint. <strong>Brancheorganisaties wijzen hier expliciet op.</strong> Leveranciersdata over reëel verbruik in B6 is nog beperkt.' },
+  { theme: 'Integratie in offerte/ERP', sub: 'Niet alleen webshop', vraag: 95, aanbod: 20,
+    detail: 'Grote accounts bestellen via hun eigen ERP, niet via de Rensa-webshop. <strong>Data moet via die route beschikbaar zijn,</strong> zo vroeg mogelijk in het proces. Hier is de kloof het grootst en de waarde van ontsluiten dus ook het hoogst.' }
+];
+
+function buildGap() {
+  const c = document.getElementById('gapContainer');
+  if (!c) return;
+  gapData.forEach((d) => {
+    const div = document.createElement('div');
+    div.className = 'gap-row';
+    div.innerHTML = `
+      <div class="gap-theme"><h4>${d.theme}</h4><p>${d.sub}</p></div>
+      <div class="gap-line">
+        <span class="gap-marker demand" style="left:${d.vraag}%"><span class="gap-marker-tag">Vraag</span></span>
+        <span class="gap-marker supply" style="left:${d.aanbod}%"><span class="gap-marker-tag">Aanbod</span></span>
+      </div>
+      <div class="gap-toggle">+</div>
+      <div class="gap-detail">${d.detail}</div>
+    `;
+    div.addEventListener('click', () => div.classList.toggle('open'));
+    c.appendChild(div);
+  });
+}
+buildGap();
+</script>
+
+</body>
+</html>
